@@ -102,21 +102,33 @@ body.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr aut
 .sec-h{display:flex;justify-content:space-between;align-items:center}
 .link{background:none;border:0;color:var(--acc);font-size:13px;padding:0}
 .inks{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.ink{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:999px;font-size:13.5px}
+.inks.expanded{max-height:228px;overflow:auto;padding-inline-end:4px;margin-bottom:8px}
+.ink{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:999px;font-size:13px;min-width:0;text-align:start}
+.ink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ink.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:var(--accsoft)}
-.ink i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
+.ink i{width:20px;height:20px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
+.ink.custom{margin-top:6px;width:100%}
 .ink.custom input{width:24px;height:24px;border:0;padding:0;background:none}
 .searchrow{display:flex;gap:8px}
 .search,.sel,.field input,.grid2 input,#eqInput{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;min-width:0}
 .search{flex:1}
 .meta{font-size:12px;color:var(--mute)}
 .fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fcard{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px 8px 8px;text-align:center;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:92px;justify-content:center}
+.fcard{position:relative;border:1px solid var(--line);border-radius:12px;padding:18px 8px 8px;text-align:center;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:106px;justify-content:center;overflow:hidden}
 .fcard:hover{border-color:#b8b09a}
 .fcard.on{border:2px solid var(--acc);background:var(--accsoft)}
-.fcard .sample{font-size:30px;line-height:1.3}
-.fcard .fname{font-size:11.5px;color:var(--mute)}
-.star{position:absolute;top:2px;inset-inline-start:4px;border:0;background:none;color:#b8a35a;font-size:16px}
+.fcard .sample{font-size:27px;line-height:1.3;display:inline-block}
+.fcard .fname{font-size:11.5px;color:var(--ink);font-weight:600;line-height:1.25}
+.fcard .frate{font-size:10.5px;color:var(--mute);line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.fcard .rdots{color:var(--acc);letter-spacing:1px;font-size:10px}
+.fcard .ftag{position:absolute;top:4px;inset-inline-end:6px;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:6px;background:#efe9d6;color:#4a4f49}
+.fcard.on .ftag{background:rgba(15,94,73,.14);color:var(--acc)}
+.star{position:absolute;top:2px;inset-inline-start:4px;border:0;background:none;color:#b8a35a;font-size:16px;z-index:1}
+.del-font{position:absolute;top:2px;inset-inline-end:4px;border:0;background:none;color:#a02525;font-size:16px;line-height:1;padding:2px 5px;border-radius:6px;z-index:1}
+.del-font:hover{background:rgba(160,37,37,.1)}
+.ownfont{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;background:#faf7ec;margin-top:4px}
+.ownfont b{font-size:14px}
+.upload-status{font-size:12px;color:var(--acc);min-height:1.2em}
 .row{display:flex;align-items:center;gap:10px}
 .row .lbl{flex:1;font-size:14px}
 .slider{flex-wrap:wrap}
@@ -141,7 +153,8 @@ input[type=range]{accent-color:var(--acc);width:100%}
 .seg.big{display:flex}.seg.big button{flex:1;padding:8px}
 .hint{margin:0;color:var(--mute);font-size:13.5px}.hint.small{font-size:12px}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}
+.pgrid.scenes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;line-height:1.3;text-align:center}
 .pcard.on{border:2px solid var(--acc);background:var(--accsoft)}
 .pthumb{width:100%;height:auto;border-radius:6px;background:#ddd}
 .field{display:flex;flex-direction:column;align-items:stretch;gap:4px}

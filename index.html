@@ -45,8 +45,8 @@
 <section class="wrap block" id="features">
   <h2>كل اللي تحتاجه في محرر واحد</h2>
   <div class="feats">
-    <div class="feat"><b>٦٠ خط يد</b><span>خطوط عربية ولاتينية مفتوحة المصدر، مع بحث وفلتر باللغة وقائمة مفضلة.</span></div>
-    <div class="feat"><b>ورق وكشاكيل</b><span>ورق مسطّر ومربعات ومنقّط وامتحان، وكشاكيل سلك ومخيّطة على مكتب بزاوية كاميرا تختارها.</span></div>
+    <div class="feat"><b>١٢٠+ خط يد و٤٠ لون حبر</b><span>خطوط عربية ولاتينية وصينية مفتوحة المصدر (مرتب، متوسط، سيء وسريع، خط دكتور) مع إمكانية رفع خط يدك أنت.</span></div>
+    <div class="feat"><b>ورق وكشاكيل حقيقية</b><span>١٢ ورقة مسطّحة و١٢ صورة كشكول بصفحات يمين وشمال حقيقية على الرجل والمكتب والفصل والكافيه وبالليل.</span></div>
     <div class="feat"><b>واقعية بالتحكم</b><span>مرتب أو طبيعي أو عفوي، مع تحكم دقيق في اهتزاز السطر وضغط القلم وميل الحروف.</span></div>
     <div class="feat"><b>محرر نصوص</b><span>عريض ومائل وتسطير وقوائم ومحاذاة وجداول ومعادلات وصور.</span></div>
     <div class="feat"><b>هوامش وحجم</b><span>حجم تلقائي أو يدوي، مسافات الحروف والكلمات والفقرات، وهوامش بالملّي.</span></div>
@@ -89,12 +89,18 @@
 <footer class="site-f"><div class="in"><span>خطّي © 2026</span><a href="app.html">افتح المحرر</a></div></footer>
 
 <script type="module">
-import { FONTS, GOOGLE_FONTS_URL, DEFAULTS, layoutDocument, renderPageCanvas } from './renderer.js?v=3';
-const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = GOOGLE_FONTS_URL; document.head.append(link);
+import { FONTS, GOOGLE_FONTS_URLS, DEFAULTS, layoutDocument, renderPageCanvas } from './renderer.js?v=3';
+for (const href of GOOGLE_FONTS_URLS) {
+  const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = href; document.head.append(link);
+}
 const wall = document.getElementById('fontwall');
-for (const id of ['reenie','caveat','homemade','kalam','ruqaa','lateef','marhey','nastaliq','patrick','shadows','scheherazade','indie']) {
+for (const id of ['reenie','cthw','ar_avg_student','ar_messy','ar_doctor','caveat','homemade','kalam','ruqaa','lateef','marhey','nastaliq','chingsung','patrick','shadows','indie']) {
   const f = FONTS.find((x) => x.id === id); if (!f) continue;
-  const s = document.createElement('span'); s.style.fontFamily = `"${f.name}"`; s.textContent = f.script === 'ar' ? 'خط يد جميل' : 'Handwriting'; s.title = f.name; wall.append(s);
+  const s = document.createElement('span');
+  s.style.cssText = `font-family:${f.family},serif;` + (f.hand && f.hand.previewCss ? f.hand.previewCss : '');
+  s.textContent = f.script === 'ar' ? (Array.isArray(f.name) ? f.name[0] : 'خط يد جميل') : f.script === 'zh' ? '我的笔记' : 'Handwriting';
+  s.title = Array.isArray(f.name) ? f.name.join(' / ') : f.name;
+  wall.append(s);
 }
 const R = (t, o = {}) => ({ type: 'p', runs: [{ t, ...o }] });
 const blocks = [
@@ -106,7 +112,7 @@ const blocks = [
   R('اكتب نصك هنا وهيتحول لصفحة بخط اليد بالحبر اللي تختاره على الورق اللي يعجبك.')
 ];
 async function go() {
-  const opts = { ...DEFAULTS, scene: 'spiral', zoom: 'wide', ink: 'blue', realism: 1 };
+  const opts = { ...DEFAULTS, scene: 'spiral_lap_r', side: 'right', zoom: 'wide', ink: 'blue', realism: 1 };
   try { await Promise.all([document.fonts.load('32px "Reenie Beanie"', 'Data'), document.fonts.load('32px "Aref Ruqaa"', 'ملاحظات المذاكرة'), document.fonts.load('700 32px "Aref Ruqaa"', 'ملاحظات')]); } catch (e) {}
   const { pages } = layoutDocument(blocks, opts);
   const c = renderPageCanvas(pages[0], opts, 640 / 794, 0, { docSeed: 5 });

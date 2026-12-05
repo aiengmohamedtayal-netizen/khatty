@@ -1,6 +1,7 @@
 /* app.js (Khatty v2) - editor, settings panels, preview, documents, downloads */
 import {
-  FONTS, INKS, FLAT_PAPERS, SCENES, ZOOMS, PRESETS, DEFAULTS, GOOGLE_FONTS_URL,
+  FONTS, INKS, FLAT_PAPERS, SCENES, ZOOMS, PRESETS, DEFAULTS, GOOGLE_FONTS_URLS,
+  allFonts, registerCustomFont, removeCustomFont, sceneById, pairedSceneId,
   fontById, fontStack, layoutDocument, drawPage, renderPageCanvas, pageSize, computeMetrics, inkColor, formatEquation, hasArabic, hashString
 } from './renderer.js?v=3';
 import { canvasToBlob, downloadBlob, buildPdf, buildZip, timestamp, safeName } from './exporters.js?v=3';
@@ -18,14 +19,15 @@ const T = {
     quick: 'شكل جاهز بضغطة واحدة', reset: 'إعادة ضبط',
     tFont: 'الخط', tSize: 'الحجم', tPaper: 'الورق', tReal: 'الواقعية', tMargins: 'الهوامش',
     pFont: 'الخط والحبر', pSize: 'الحجم والمسافات', pPaper: 'الورق والكشكول', pReal: 'الواقعية', pMargins: 'هوامش الصفحة',
-    ink: 'الحبر', allColors: 'كل الألوان', fewColors: 'ألوان أقل', customInk: 'لون مخصص', search: 'ابحث عن خط', allLang: 'كل اللغات', latin: 'لاتيني', arabic: 'عربي',
-    fontCount: 'خط · مكتبة خطوط مفتوحة المصدر', favs: 'المفضلة',
+    ink: 'الحبر', allColors: 'كل الألوان', fewColors: 'ألوان أقل', customInk: 'لون مخصص', search: 'ابحث عن خط', allLang: 'كل اللغات', latin: 'لاتيني', arabic: 'عربي', chinese: 'صيني', myFonts: 'خطوطي',
+    fontCount: 'خط · مكتبة خطوط مفتوحة المصدر', favs: 'المفضلة', realismScore: 'الواقعية',
+    ownFontTitle: 'خط يدك أنت', ownFontDesc: 'ارفع ملف خط بصيغة TTF أو OTF أو WOFF أو WOFF2. يبقى محفوظًا في هذا المتصفح.', ownFontBtn: 'رفع ملف خط', ownFontSaved: 'تم حفظ الخط وإضافته للقائمة', ownFontErr: 'صيغة الملف غير مدعومة أو الملف تالف', delFont: 'حذف الخط',
     autoSize: 'حجم تلقائي', autoSizeD: 'يختار أنسب حجم للحروف حسب الخط والورقة. اختيار حجم بنفسك يوقفه.',
     fontSize: 'حجم الخط', lineH: 'ارتفاع السطر', letterSp: 'المسافة بين الحروف', wordSp: 'المسافة بين الكلمات', paraSp: 'المسافة بين الفقرات',
-    breakWords: 'تقسيم الكلمات', breakWordsD: 'تقسيم الكلمات الطويلة في نهاية السطر.', followLines: 'اكتب على السطور', followLinesD: 'اتبع سطور الورقة المطبوعة.',
-    flat: 'ورقة مسطحة', scene: 'صورة كشكول', paperHint: 'اكتب على ورقة نظيفة للطباعة، أو على كشكول مرسوم.',
-    side: 'جهة البداية', left: 'يسار', right: 'يمين', angle: 'الزاوية', randomPages: 'صور عشوائية', randomPagesD: 'غيّر الكشكول في كل صفحة.',
-    examName: 'الاسم في ورقة الامتحان', examSubject: 'المادة', pageSideNote: 'الكشاكيل مرسومة بالكود، الصفحة اليمين أو الشمال حسب جهة الربط.',
+    breakWords: 'تقسيم الكلمات', breakWordsD: 'تقسيم الكلمات الطويلة في نهاية السطر.', followLines: 'اكتب على السطور', followLinesD: 'اتبع سطور الكشكول المطبوعة.',
+    flat: 'ورقة مسطحة', scene: 'صورة كشكول', paperHint: 'اكتب على ورقة نظيفة للطباعة، أو على صورة كشكول.',
+    side: 'جهة البداية', left: 'يسار', right: 'يمين', angle: 'الزاوية', randomPages: 'صور عشوائية', randomPagesD: 'غيّر صورة الكشكول في كل صفحة.',
+    examName: 'الاسم في ورقة الامتحان', examSubject: 'المادة', pageSideNote: 'صور الكشكول تستخدم صفحات يمين ويسار حقيقية، واليد تظل فوق الكتابة.',
     realHint: 'حرّك ناحية «عفوي» والكتابة تبان أسرع وأقرب لإيد إنسان.', tidy: 'مرتب', natural: 'طبيعي', spont: 'عفوي',
     fine: 'تحكم دقيق', wobble: 'اهتزاز السطر', pressure: 'ضغط القلم', jitter: 'عدم انتظام الحروف', slant: 'ميل الحروف',
     look: 'شكل الصفحة', texture: 'ملمس الورق', textureD: 'سطح ورق حقيقي للصفحة.', shadows: 'الظلال', shadowsD: 'ضوء وظل على الصفحة.',
@@ -57,14 +59,15 @@ const T = {
     quick: 'One-tap looks', reset: 'Reset',
     tFont: 'Font', tSize: 'Size', tPaper: 'Paper', tReal: 'Realism', tMargins: 'Margins',
     pFont: 'Font and ink', pSize: 'Size and spacing', pPaper: 'Paper and notebooks', pReal: 'Realism', pMargins: 'Page margins',
-    ink: 'Ink', allColors: 'All colors', fewColors: 'Fewer colors', customInk: 'Custom color', search: 'Search fonts', allLang: 'All languages', latin: 'Latin', arabic: 'Arabic',
-    fontCount: 'fonts · open-source library', favs: 'Favorites',
+    ink: 'Ink', allColors: 'All colors', fewColors: 'Fewer colors', customInk: 'Custom color', search: 'Search fonts', allLang: 'All languages', latin: 'Latin', arabic: 'Arabic', chinese: 'Chinese', myFonts: 'My fonts',
+    fontCount: 'fonts · open-source library', favs: 'Favorites', realismScore: 'Realism',
+    ownFontTitle: 'Your own handwriting', ownFontDesc: 'Upload a TTF, OTF, WOFF or WOFF2 font file. It stays saved in this browser.', ownFontBtn: 'Upload font file', ownFontSaved: 'Font saved and added to the list', ownFontErr: 'Unsupported or invalid font file', delFont: 'Remove font',
     autoSize: 'Auto size', autoSizeD: 'Picks a natural letter size for the font and paper. Choosing a size yourself turns it off.',
     fontSize: 'Font size', lineH: 'Line height', letterSp: 'Letter spacing', wordSp: 'Word spacing', paraSp: 'Paragraph spacing',
-    breakWords: 'Break long words', breakWordsD: 'Split long words at the end of a line.', followLines: 'Write on the lines', followLinesD: 'Follow the printed ruling of the paper.',
-    flat: 'Flat sheet', scene: 'Notebook photo', paperHint: 'Write on a clean printable sheet, or on a drawn notebook.',
-    side: 'Start side', left: 'Left', right: 'Right', angle: 'Camera', randomPages: 'Vary notebooks', randomPagesD: 'Use a different notebook on every page.',
-    examName: 'Name on exam sheet', examSubject: 'Subject', pageSideNote: 'Notebooks are drawn in code; left or right page depends on the binding.',
+    breakWords: 'Break long words', breakWordsD: 'Split long words at the end of a line.', followLines: 'Write on the lines', followLinesD: 'Follow the printed ruling of the notebook.',
+    flat: 'Flat sheet', scene: 'Notebook photo', paperHint: 'Write on a clean printable sheet, or on a notebook photo.',
+    side: 'Start side', left: 'Left', right: 'Right', angle: 'Camera', randomPages: 'Random photos', randomPagesD: 'Use a different notebook photo on every page.',
+    examName: 'Name on exam sheet', examSubject: 'Subject', pageSideNote: 'Notebook photos use real left and right pages, and the hand stays above the writing.',
     realHint: 'Move toward "Spontaneous" for writing that looks faster and more human.', tidy: 'Tidy', natural: 'Natural', spont: 'Spontaneous',
     fine: 'Fine control', wobble: 'Line wobble', pressure: 'Pen pressure', jitter: 'Letter irregularity', slant: 'Letter slant',
     look: 'Page look', texture: 'Paper texture', textureD: 'Real paper surface.', shadows: 'Shadows', shadowsD: 'Light and shadow on the page.',
@@ -229,23 +232,98 @@ function parseBlocks() {
   return blocks;
 }
 
-/* ---------- fonts ---------- */
-let fontLink = null;
+/* ---------- fonts & custom uploaded fonts (IndexedDB) ---------- */
+let fontCssLoaded = false;
 function ensureFontCss() {
-  if (fontLink) return;
-  fontLink = h('link', { rel: 'stylesheet', href: GOOGLE_FONTS_URL });
-  document.head.append(fontLink);
+  if (fontCssLoaded) return;
+  fontCssLoaded = true;
+  for (const href of GOOGLE_FONTS_URLS) {
+    document.head.append(h('link', { rel: 'stylesheet', href }));
+  }
 }
+
+const FONT_DB = 'khatty.customfonts.v1';
+const FONT_STORE = 'fonts';
+function openFontDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(FONT_DB, 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(FONT_STORE)) req.result.createObjectStore(FONT_STORE, { keyPath: 'id' }); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function saveCustomFontRecord(rec) {
+  try {
+    const db = await openFontDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(FONT_STORE, 'readwrite');
+      tx.objectStore(FONT_STORE).put(rec);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  } catch (_) {}
+}
+async function deleteCustomFontRecord(id) {
+  try {
+    const db = await openFontDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(FONT_STORE, 'readwrite');
+      tx.objectStore(FONT_STORE).delete(id);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  } catch (_) {}
+}
+async function restoreCustomFonts() {
+  try {
+    const db = await openFontDb();
+    const list = await new Promise((res, rej) => {
+      const tx = db.transaction(FONT_STORE, 'readonly');
+      const req = tx.objectStore(FONT_STORE).getAll();
+      req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error);
+    });
+    for (const rec of list) {
+      try {
+        const face = new FontFace(rec.family, rec.buffer);
+        await face.load();
+        document.fonts.add(face);
+        registerCustomFont({ id: rec.id, name: rec.name, family: rec.family });
+      } catch (_) {}
+    }
+    if (list.length) { buildPanels(); scheduleRefresh(40); }
+  } catch (_) {}
+}
+async function handleCustomFontUpload(file) {
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  const cleanName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[_-]+/g, ' ').trim() || 'My Font';
+  const id = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 99);
+  const family = 'KhattyUser_' + id;
+  const face = new FontFace(family, buf);
+  await face.load();
+  document.fonts.add(face);
+  registerCustomFont({ id, name: cleanName, family });
+  await saveCustomFontRecord({ id, name: cleanName, family, buffer: buf });
+  setOpt({ arabicFont: id, latinFont: id }, { rebuild: true });
+}
+
 const fontOk = new Set();
 async function loadFonts(textSample) {
   if (!document.fonts) return;
-  const l = fontById(opts.latinFont), a = fontById(opts.arabicFont);
+  const l = fontById(opts.latinFont), a = fontById(opts.arabicFont), z = fontById(opts.cjkFont || 'chingsung');
   const jobs = [];
-  for (const [f, sample] of [[l, 'Abc Data 123'], [a, 'ملاحظاتي مرحبا' + (textSample || '')], [{ name: 'Cairo' }, 'الاسم Name']]) {
+  const targets = [
+    [l, 'Abc Data 123'],
+    [a, 'ملاحظاتي مرحبا' + (textSample || '')],
+    [z, '我的笔记'],
+    [{ gfont: 'Cairo', script: 'ui' }, 'الاسم Name']
+  ];
+  for (const [f, sample] of targets) {
+    if (!f || f.custom) continue;
+    const gf = f.gfont || (Array.isArray(f.name) ? f.name[1] : f.name);
     for (const w of [400, 700]) {
-      const key = f.name + w + (f.script || '');
+      const key = gf + w + (f.script || '');
       if (fontOk.has(key)) continue;
-      jobs.push(document.fonts.load(`${w} 32px "${f.name}"`, sample).then(() => fontOk.add(key)).catch(() => {}));
+      jobs.push(document.fonts.load(`${w} 32px "${gf}"`, sample).then(() => fontOk.add(key)).catch(() => {}));
     }
   }
   if (jobs.length) await Promise.all(jobs);
@@ -267,7 +345,8 @@ async function refresh() {
   const blocks = parseBlocks();
   const textAll = editor.innerText || '';
   const status = $('#previewStatus');
-  const needsFonts = !document.fonts || !fontOk.has(fontById(opts.latinFont).name + 400 + 'lt') || !fontOk.has(fontById(opts.arabicFont).name + 400 + 'ar');
+  const lf = fontById(opts.latinFont), af = fontById(opts.arabicFont);
+  const needsFonts = !document.fonts || (!lf.custom && !fontOk.has((lf.gfont || lf.name) + 400 + 'lt')) || (!af.custom && !fontOk.has((af.gfont || af.name) + 400 + 'ar'));
   if (needsFonts) status.textContent = t('fontsLoading');
   await loadFonts(textAll.slice(0, 400));
   if (token !== renderToken) return;
@@ -394,40 +473,107 @@ function miniPaper(patchOpts) {
 }
 
 function inkSection() {
-  const list = allInks ? INKS : INKS.slice(0, 6);
-  const wrap = h('div', { class: 'inks' }, list.map((i) =>
-    h('button', { type: 'button', class: 'ink' + (opts.ink === i.id ? ' on' : ''), onclick: () => setOpt({ ink: i.id }, { rebuild: true }) }, h('i', { style: `background:${i.value}` }), nm(i.name))));
+  const list = allInks ? INKS : INKS.slice(0, 5);
+  const wrap = h('div', { class: 'inks' + (allInks ? ' expanded' : '') }, list.map((i) =>
+    h('button', { type: 'button', class: 'ink' + (opts.ink === i.id ? ' on' : ''), onclick: () => setOpt({ ink: i.id }, { rebuild: true }) }, h('i', { style: `background:${i.value}` }), h('span', { text: nm(i.name) }))));
   const custom = h('label', { class: 'ink custom' + (opts.ink === 'custom' ? ' on' : '') }, h('input', { type: 'color', value: opts.customInk, oninput: (e) => setOpt({ ink: 'custom', customInk: e.target.value }) }), nm(t('customInk')));
   return h('div', { class: 'sec' },
-    h('div', { class: 'sec-h' }, h('b', { text: t('ink') }), h('button', { type: 'button', class: 'link', onclick: () => { allInks = !allInks; buildPanels(); }, text: `${allInks ? t('fewColors') : t('allColors')} (${digits(INKS.length)})` })),
+    h('div', { class: 'sec-h' }, h('b', { text: t('ink') }), h('button', { type: 'button', class: 'link', onclick: () => { allInks = !allInks; buildPanels(); }, text: `${allInks ? t('fewColors') + ' ⌃' : `${t('allColors')} (${digits(INKS.length)}) ⌄`}` })),
     wrap, allInks ? custom : null);
 }
 
 let fontFilter = 'all', fontQuery = '';
+function fontDisplayName(f) { return nm(f.name); }
+function fontSearchHay(f) {
+  const n = Array.isArray(f.name) ? f.name.join(' ') : f.name;
+  const tag = f.hand && f.hand.tag ? f.hand.tag.join(' ') : '';
+  return (n + ' ' + (f.gfont || '') + ' ' + tag).toLowerCase();
+}
+function fontSampleText(f) {
+  if (f.script === 'ar') return 'ملاحظاتي';
+  if (f.script === 'zh') return '我的笔记';
+  if (f.script === 'custom') return lang === 'ar' ? 'ملاحظاتي' : 'Data';
+  return 'Data';
+}
+function realismDots(r) {
+  const n = Math.max(1, Math.min(5, r || 3));
+  return '●'.repeat(n) + '○'.repeat(5 - n);
+}
+
 function fontPanel() {
   const grid = h('div', { class: 'fonts' });
+  const metaEl = h('div', { class: 'meta' });
   const fill = () => {
     grid.innerHTML = '';
     const q = fontQuery.trim().toLowerCase();
-    let list = FONTS.filter((f) => (fontFilter === 'all' || (fontFilter === 'fav' ? favs.has(f.id) : f.script === (fontFilter === 'latin' ? 'lt' : 'ar'))) && (!q || f.name.toLowerCase().includes(q)));
-    list.sort((a, b) => (favs.has(b.id) - favs.has(a.id)));
+    const pool = allFonts();
+    let list = pool.filter((f) => {
+      if (fontFilter === 'fav' && !favs.has(f.id)) return false;
+      if (fontFilter === 'latin' && f.script !== 'lt') return false;
+      if (fontFilter === 'arabic' && f.script !== 'ar') return false;
+      if (fontFilter === 'chinese' && f.script !== 'zh') return false;
+      if (fontFilter === 'custom' && !f.custom) return false;
+      if (q && !fontSearchHay(f).includes(q)) return false;
+      return true;
+    });
+    list.sort((a, b) => (!!b.custom - !!a.custom) || (favs.has(b.id) - favs.has(a.id)) || ((b.r || 3) - (a.r || 3)));
+    metaEl.textContent = `${digits(list.length)} ${t('fontCount')}`;
     for (const f of list) {
-      const active = opts.latinFont === f.id || opts.arabicFont === f.id;
+      const active = opts.latinFont === f.id || opts.arabicFont === f.id || opts.cjkFont === f.id;
+      const sampleStyle = `font-family:${f.family},serif;` + (f.hand && f.hand.previewCss ? f.hand.previewCss : '');
       const card = h('div', { class: 'fcard' + (active ? ' on' : ''), role: 'button', tabindex: '0',
-        onclick: () => { setOpt(f.script === 'ar' ? { arabicFont: f.id } : { latinFont: f.id }, { rebuild: true }); },
-        onkeydown: (e) => { if (e.key === 'Enter') card.click(); } },
+        onclick: () => {
+          const patch = f.script === 'ar' ? { arabicFont: f.id } : f.script === 'zh' ? { cjkFont: f.id } : f.script === 'custom' ? { arabicFont: f.id, latinFont: f.id } : { latinFont: f.id };
+          setOpt(patch, { rebuild: true });
+        },
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } } },
         h('button', { type: 'button', class: 'star' + (favs.has(f.id) ? ' on' : ''), 'aria-label': t('favs'), onclick: (e) => { e.stopPropagation(); favs.has(f.id) ? favs.delete(f.id) : favs.add(f.id); localStorage.setItem('khatty.favs', JSON.stringify([...favs])); fill(); }, text: favs.has(f.id) ? '★' : '☆' }),
-        h('span', { class: 'sample', style: `font-family:"${f.name}",serif`, lang: f.script === 'ar' ? 'ar' : 'en', text: f.script === 'ar' ? 'ملاحظاتي' : 'Data' }),
-        h('span', { class: 'fname', text: f.name }));
+        f.custom ? h('button', { type: 'button', class: 'del-font', 'aria-label': t('delFont'), title: t('delFont'), onclick: async (e) => {
+          e.stopPropagation();
+          removeCustomFont(f.id);
+          await deleteCustomFontRecord(f.id);
+          const patch = {};
+          if (opts.arabicFont === f.id) patch.arabicFont = DEFAULTS.arabicFont;
+          if (opts.latinFont === f.id) patch.latinFont = DEFAULTS.latinFont;
+          setOpt(patch, { rebuild: true });
+        }, text: '×' }) : null,
+        f.hand && f.hand.tag ? h('span', { class: 'ftag', text: nm(f.hand.tag) }) : null,
+        h('span', { class: 'sample', style: sampleStyle, lang: f.script === 'ar' ? 'ar' : f.script === 'zh' ? 'zh' : 'en', text: fontSampleText(f) }),
+        h('span', { class: 'fname', text: fontDisplayName(f) }),
+        h('span', { class: 'frate', 'aria-label': `${t('realismScore')} ${f.r || 3}/5` },
+          h('span', { class: 'rdots', 'aria-hidden': 'true', text: realismDots(f.r) }),
+          ' ',
+          `${t('realismScore')} ${digits(f.r || 3)}/${digits(5)}`));
       grid.append(card);
     }
   };
   ensureFontCss(); fill();
   const search = h('input', { type: 'search', class: 'search', placeholder: t('search'), value: fontQuery, oninput: (e) => { fontQuery = e.target.value; fill(); } });
-  const sel = h('select', { class: 'sel', onchange: (e) => { fontFilter = e.target.value; fill(); } },
-    ...[['all', t('allLang')], ['latin', t('latin')], ['arabic', t('arabic')], ['fav', '★ ' + t('favs')]].map(([v, l]) => h('option', { value: v, text: l, selected: v === fontFilter })));
+  const sel = h('select', { class: 'sel', 'aria-label': t('allLang'), onchange: (e) => { fontFilter = e.target.value; fill(); } },
+    ...[['all', t('allLang')], ['arabic', t('arabic')], ['latin', t('latin')], ['chinese', t('chinese')], ['custom', t('myFonts')], ['fav', '★ ' + t('favs')]].map(([v, l]) => h('option', { value: v, text: l, selected: v === fontFilter })));
+
+  // Custom font upload box ("خط يدك أنت")
+  const uploadStatus = h('span', { class: 'upload-status', role: 'status' });
+  const fileInp = h('input', { type: 'file', accept: '.ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2', hidden: true, onchange: async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      await handleCustomFontUpload(file);
+      uploadStatus.textContent = t('ownFontSaved');
+    } catch (_) {
+      uploadStatus.textContent = t('ownFontErr');
+    }
+  } });
+  const uploadBox = h('div', { class: 'ownfont' },
+    h('b', { text: t('ownFontTitle') }),
+    h('p', { class: 'hint small', text: t('ownFontDesc') }),
+    h('button', { type: 'button', class: 'mini ok', onclick: () => fileInp.click(), text: '⬆ ' + t('ownFontBtn') }),
+    fileInp,
+    uploadStatus);
+
   return h('div', { class: 'pane-body' }, inkSection(), h('div', { class: 'searchrow' }, search, sel),
-    h('div', { class: 'meta', text: `${digits(FONTS.length)} ${t('fontCount')}` }), grid);
+    metaEl, grid, uploadBox);
 }
 
 function sizePanel() {
@@ -451,23 +597,30 @@ function sizePanel() {
 
 function paperPanel() {
   const body = h('div', { class: 'pane-body' });
-  body.append(h('p', { class: 'hint', text: t('paperHint') }),
+  body.append(
     h('div', { class: 'seg big' },
       h('button', { type: 'button', class: opts.mode === 'flat' ? 'on' : '', onclick: () => setOpt({ mode: 'flat' }, { rebuild: true }), text: t('flat') }),
-      h('button', { type: 'button', class: opts.mode === 'scene' ? 'on' : '', onclick: () => setOpt({ mode: 'scene' }, { rebuild: true }), text: t('scene') })));
+      h('button', { type: 'button', class: opts.mode === 'scene' ? 'on' : '', onclick: () => setOpt({ mode: 'scene' }, { rebuild: true }), text: t('scene') })),
+    h('p', { class: 'hint', text: t('paperHint') }));
   if (opts.mode === 'flat') {
     body.append(h('div', { class: 'pgrid' }, FLAT_PAPERS.map((p) =>
       h('button', { type: 'button', class: 'pcard' + (opts.paper === p.id ? ' on' : ''), onclick: () => setOpt({ paper: p.id }, { rebuild: true }) }, miniPaper({ mode: 'flat', paper: p.id }), h('span', { text: nm(p.name) })))));
+    body.append(toggle(t('followLines'), t('followLinesD'), 'followLines'));
     if (opts.paper === 'exam') body.append(
       h('label', { class: 'row field' }, h('span', { class: 'lbl', text: t('examName') }), h('input', { type: 'text', value: opts.examName, oninput: (e) => setOpt({ examName: e.target.value }) })),
       h('label', { class: 'row field' }, h('span', { class: 'lbl', text: t('examSubject') }), h('input', { type: 'text', value: opts.examSubject, oninput: (e) => setOpt({ examSubject: e.target.value }) })));
   } else {
-    body.append(h('div', { class: 'pgrid' }, SCENES.map((s) =>
-      h('button', { type: 'button', class: 'pcard' + (opts.scene === s.id ? ' on' : ''), onclick: () => setOpt({ scene: s.id }, { rebuild: true }) }, miniPaper({ mode: 'scene', scene: s.id }), h('span', { text: nm(s.name) })))));
+    const curScene = sceneById(opts.scene).id;
+    body.append(h('div', { class: 'pgrid scenes' }, SCENES.map((s) =>
+      h('button', { type: 'button', class: 'pcard' + (curScene === s.id ? ' on' : ''), onclick: () => setOpt({ scene: s.id, side: s.side }, { rebuild: true }) }, miniPaper({ mode: 'scene', scene: s.id, side: s.side }), h('span', { text: nm(s.name) })))));
     body.append(
-      h('div', { class: 'row' }, h('span', { class: 'lbl', text: t('side') }), seg([['left', t('left')], ['right', t('right')]], 'side')),
-      h('div', { class: 'row' }, h('span', { class: 'lbl', text: t('angle') }), seg(Object.entries(ZOOMS).map(([k, z]) => [k, nm(z.name)]), 'zoom')),
+      toggle(t('followLines'), t('followLinesD'), 'followLines'),
       toggle(t('randomPages'), t('randomPagesD'), 'randomScenes'),
+      h('div', { class: 'row' }, h('span', { class: 'lbl', text: t('angle') }), seg(Object.entries(ZOOMS).map(([k, z]) => [k, nm(z.name)]), 'zoom')),
+      h('div', { class: 'row' }, h('span', { class: 'lbl', text: t('side') }), seg([['left', t('left')], ['right', t('right')]], 'side', (val) => {
+        const paired = pairedSceneId(opts.scene, val);
+        if (paired !== opts.scene) setOpt({ scene: paired, side: val }, { rebuild: true });
+      })),
       h('p', { class: 'hint small', text: t('pageSideNote') }));
   }
   return body;
@@ -522,9 +675,9 @@ const PANELS = {
 
 function railSummary(id) {
   const m = computeMetrics(opts);
-  if (id === 'font') return fontById(opts.latinFont).name;
+  if (id === 'font') return nm(fontById(lang === 'ar' ? opts.arabicFont : opts.latinFont).name);
   if (id === 'size') return digits(m.size);
-  if (id === 'paper') return opts.mode === 'scene' ? nm(SCENES.find((s) => s.id === opts.scene).name) : nm(FLAT_PAPERS.find((p) => p.id === opts.paper).name);
+  if (id === 'paper') return opts.mode === 'scene' ? nm(sceneById(opts.scene).name) : nm((FLAT_PAPERS.find((p) => p.id === opts.paper) || FLAT_PAPERS[0]).name);
   if (id === 'real') return [t('tidy'), t('natural'), t('spont')][opts.realism];
   if (id === 'margins') return opts.marginsCustom ? `${digits(opts.ml)} · ${digits(opts.mr)}` : t('autoMargins');
   return '';
@@ -759,5 +912,6 @@ if (!cur) { cur = newDoc(t('untitled'), sampleHtml()); persist(); }
 if (qs.get('o')) { try { cur.opts = { ...cur.opts, ...JSON.parse(qs.get('o')) }; } catch (_) {} }
 if (qs.get('p') && PANELS[qs.get('p')]) panel = qs.get('p');
 openDoc(cur);
+restoreCustomFonts();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scheduleRefresh(50));
 window.__khatty = { get opts() { return opts; }, setOpt, refresh, get layout() { return layout; } };

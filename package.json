@@ -1,0 +1,16 @@
+{
+  "name": "khatty",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn typed Arabic and English text into pages of handwriting on paper or notebooks.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Static site ready')\"",
+    "lint": "node --check server.js && node --check app.js && node --check renderer.js && node --check exporters.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
