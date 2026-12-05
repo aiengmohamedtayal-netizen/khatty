@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطّي — حوّل النص إلى خط اليد بالعربي والإنجليزي</title>
+<meta name="description" content="حوّل أي نص عربي أو إنجليزي إلى صفحات مكتوبة بخط اليد على ورق كشكول حقيقي. 14 خط يد، 6 أنواع ورق، ألوان حبر، وتحميل PNG و PDF و ZIP — كل ده على جهازك.">
+<meta name="theme-color" content="#f7f2e7">
+<meta property="og:title" content="خطّي — حوّل النص إلى خط اليد">
+<meta property="og:description" content="نص مكتوب بالكيبورد يطلعلك صفحة كشكول مكتوبة بإيد. عربي وإنجليزي، تحميل PDF و PNG، من غير حساب.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b3a6b'/%3E%3Cpath d='M14 44c6-2 8-8 12-14s7-9 10-7 1 8-2 12-6 7-4 9 7 1 11-3 6-9 9-9' stroke='%23f7f2e7' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Aref+Ruqaa:wght@400;700&family=Aref+Ruqaa+Ink:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Marhey:wght@300..700&family=Lateef&family=Scheherazade+New&family=Caveat:wght@400..700&family=Patrick+Hand&family=Indie+Flower&family=Kalam:wght@300;400;700&family=Architects+Daughter&family=Shadows+Into+Light&family=Gloria+Hallelujah&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">✍</span>
+    <span class="brand-text">خطّي<small>نصّك بخط الإيد</small></span>
+  </a>
+  <nav class="site-nav" aria-label="التنقل">
+    <a href="#tool">الأداة</a>
+    <a href="#features">المميزات</a>
+    <a href="#how">إزاي بيشتغل</a>
+    <a href="#faq">أسئلة</a>
+  </nav>
+  <a class="btn btn-primary btn-sm" href="#tool">ابدأ الكتابة</a>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">مجاني • من غير حساب • النص مش بيسيب جهازك</p>
+      <h1>حوّل نصّك لصفحة<br><span class="marker">مكتوبة بإيد</span> على كشكول حقيقي</h1>
+      <p class="lead">اكتب أو الصق نصك بالعربي أو الإنجليزي، اختار الخط والحبر والورق، ونزّل صفحات PNG أو JPG أو ملف PDF جاهز للطباعة.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#tool">جرّب الأداة دلوقتي</a>
+        <a class="btn btn-ghost" href="#how">شوف بتشتغل إزاي</a>
+      </div>
+      <ul class="hero-stats">
+        <li><strong>14</strong><span>خط يد</span></li>
+        <li><strong>6</strong><span>أنواع ورق</span></li>
+        <li><strong>7</strong><span>ألوان حبر</span></li>
+        <li><strong>3</strong><span>مستويات واقعية</span></li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <div class="paper-stack" aria-hidden="true">
+        <canvas id="hero-canvas" width="560" height="740"></canvas>
+      </div>
+      <p class="hero-caption">معاينة حقيقية من الأداة</p>
+    </div>
+  </section>
+
+  <section class="tool-section" id="tool">
+    <div class="section-head">
+      <h2>الأداة</h2>
+      <p>اكتب، ظبّط الشكل، ونزّل. كل حاجة بتترسم على جهازك بالكامل.</p>
+    </div>
+
+    <div class="tool-shell">
+      <aside class="panel" aria-label="الإعدادات">
+
+        <div class="panel-block">
+          <div class="label-row">
+            <label for="text">النص</label>
+            <span class="counter" id="counter">0 كلمة</span>
+          </div>
+          <textarea id="text" spellcheck="false" placeholder="اكتب هنا… أو الصق نصك. العربي والإنجليزي بيشتغلوا، وينفع تخلط بينهم في نفس الصفحة."></textarea>
+          <div class="chip-row">
+            <button class="chip" type="button" data-sample="arabic">نص تجريبي عربي</button>
+            <button class="chip" type="button" data-sample="mixed">عربي + إنجليزي</button>
+            <button class="chip" type="button" data-sample="latin">English</button>
+            <button class="chip chip-quiet" type="button" id="clear-btn">مسح</button>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <h3>الخط</h3>
+          <select id="font-select" aria-label="الخط"></select>
+          <div class="slider-row">
+            <label for="font-size">حجم الخط</label>
+            <input type="range" id="font-size" min="16" max="40" step="1" value="24">
+            <output id="font-size-out">24</output>
+          </div>
+          <div class="slider-row">
+            <label for="line-spacing">تباعد السطور</label>
+            <input type="range" id="line-spacing" min="1.3" max="2.6" step="0.05" value="1.85">
+            <output id="line-spacing-out">1.85</output>
+          </div>
+          <div class="slider-row">
+            <label for="margin">الهوامش</label>
+            <input type="range" id="margin" min="28" max="110" step="2" value="62">
+            <output id="margin-out">62</output>
+          </div>
+          <div class="toggle-row" role="group" aria-label="تنسيق النص">
+            <button class="toggle" type="button" id="bold-btn" aria-pressed="false"><b>B</b> عريض</button>
+            <button class="toggle" type="button" id="underline-btn" aria-pressed="false"><u>U</u> تحته خط</button>
+          </div>
+          <div class="toggle-row" role="group" aria-label="محاذاة النص">
+            <button class="toggle" type="button" data-align="right" aria-pressed="true">يمين</button>
+            <button class="toggle" type="button" data-align="center" aria-pressed="false">وسط</button>
+            <button class="toggle" type="button" data-align="left" aria-pressed="false">شمال</button>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <h3>الحبر</h3>
+          <div class="swatches" id="ink-swatches" role="radiogroup" aria-label="لون الحبر"></div>
+        </div>
+
+        <div class="panel-block">
+          <h3>الورق</h3>
+          <div class="paper-grid" id="paper-grid" role="radiogroup" aria-label="نوع الورق"></div>
+        </div>
+
+        <div class="panel-block">
+          <h3>الواقعية</h3>
+          <div class="segmented" id="realism-seg" role="radiogroup" aria-label="مستوى الواقعية">
+            <button type="button" data-realism="0" aria-pressed="true">مرتّب</button>
+            <button type="button" data-realism="1" aria-pressed="false">حروف متغيرة</button>
+            <button type="button" data-realism="2" aria-pressed="false">مستعجل</button>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <h3>الصفحة</h3>
+          <div class="two-col">
+            <label class="stack">
+              <span>المقاس</span>
+              <select id="page-size">
+                <option value="a4">A4</option>
+                <option value="a5">A5</option>
+              </select>
+            </label>
+            <label class="stack">
+              <span>الجودة</span>
+              <select id="quality">
+                <option value="2">عادية</option>
+                <option value="3" selected>HD</option>
+                <option value="4">4K</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+      </aside>
+
+      <section class="preview-panel" aria-label="المعاينة">
+        <div class="preview-bar">
+          <div class="presets" id="presets" role="group" aria-label="إعدادات جاهزة">
+            <button type="button" data-preset="school">كشكول مدرسة</button>
+            <button type="button" data-preset="exam">ورقة امتحان</button>
+            <button type="button" data-preset="elegant">مذكرة أنيقة</button>
+            <button type="button" data-preset="rush">كتابة مستعجلة</button>
+            <button type="button" data-preset="english">English note</button>
+          </div>
+          <div class="page-nav">
+            <button type="button" id="prev-page" aria-label="الصفحة السابقة">‹</button>
+            <span id="page-indicator">1 / 1</span>
+            <button type="button" id="next-page" aria-label="الصفحة التالية">›</button>
+          </div>
+        </div>
+
+        <div class="pages" id="pages"></div>
+
+        <div class="export-bar">
+          <button class="btn btn-primary" type="button" id="export-pdf">تحميل PDF</button>
+          <button class="btn btn-ghost" type="button" id="export-png">PNG للصفحة</button>
+          <button class="btn btn-ghost" type="button" id="export-zip">PNG لكل الصفحات (ZIP)</button>
+          <button class="btn btn-ghost" type="button" id="export-jpg">JPG</button>
+          <span class="export-hint" id="export-hint">كل حاجة بتتحوّل على جهازك</span>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-head">
+      <h2>إيه اللي بيميّز خطّي</h2>
+      <p>مش مجرد خط جاهز على الشاشة — صفحة كاملة بشكل كشكول، وتنزيل من أول ضغطة.</p>
+    </div>
+    <div class="card-grid">
+      <article class="card">
+        <h3>عربي بجد</h3>
+        <p>الحروف العربية متوصّلة صح، والنص بيتكتب من اليمين للشمال، وينفع تخلط عربي وإنجليزي في سطر واحد.</p>
+      </article>
+      <article class="card">
+        <h3>ورق حقيقي</h3>
+        <p>كشكول مسطر، كشكول حلزوني، ورق مربعات، ورقة امتحان بالاسم والمادة، وورق قديم.</p>
+      </article>
+      <article class="card">
+        <h3>لمسة إيد</h3>
+        <p>ميل الحروف، اهتزاز بسيط في السطر، وضغط قلم متغيّر — 3 مستويات من المرتّب للمستعجل.</p>
+      </article>
+      <article class="card">
+        <h3>تنزيل جاهز للطباعة</h3>
+        <p>PDF لكل الصفحات، أو PNG و JPG لكل صفحة، أو ZIP فيه كل الصفحات مرة واحدة.</p>
+      </article>
+      <article class="card">
+        <h3>صفحات تلقائية</h3>
+        <p>النص الطويل بيتقسّم لوحده على صفحات، وتقدر تتنقّل بينهم وتشوف كل صفحة قبل التنزيل.</p>
+      </article>
+      <article class="card">
+        <h3>خصوصية كاملة</h3>
+        <p>مفيش سيرفر ومفيش حساب. النص بيتحوّل لصفحة جوه المتصفح، ومسودتك بتتحفظ على جهازك بس.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="section-head">
+      <h2>إزاي تحوّل النص لخط يد؟</h2>
+      <p>تلات خطوات وبس.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-num">١</span>
+        <h3>اكتب أو الصق</h3>
+        <p>ملخصات، قوائم، رسائل، أي حاجة — عربي، إنجليزي، أو الاتنين مع بعض.</p>
+      </li>
+      <li>
+        <span class="step-num">٢</span>
+        <h3>اختار الشكل</h3>
+        <p>خط اليد، لون الحبر، نوع الورق، وحجم الكتابة. أو ابدأ بإعداد جاهز بضغطة.</p>
+      </li>
+      <li>
+        <span class="step-num">٣</span>
+        <h3>نزّل</h3>
+        <p>PDF لكل الصفحات، أو صور PNG و JPG، أو ملف ZIP بكل الصفحات.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="section-head">
+      <h2>أسئلة شائعة</h2>
+    </div>
+    <details>
+      <summary>إزاي أحوّل النص لصفحات بخط اليد؟</summary>
+      <p>اكتب أو الصق النص في الأداة فوق، اختار الخط والحبر والورق، وراجع المعاينة. بعدين اضغط "تحميل PDF" أو "PNG للصفحة". مفيش تسجيل ولا انتظار.</p>
+    </details>
+    <details>
+      <summary>ينفع أنزّل PDF بخط اليد؟</summary>
+      <p>أيوه، تصدير PDF متاح من غير أي اشتراك، وبيطلع صفحة لكل صفحة بنفس مقاس A4 أو A5 اللي اخترته.</p>
+    </details>
+    <details>
+      <summary>بيدعم العربي كويس؟</summary>
+      <p>أيوه. فيه 6 خطوط عربية (رقعة، رقعة بالحبر، نستعليق، وأكتر)، والحروف بتتوصل صح، والنص بيتكتب من اليمين للشمال.</p>
+    </details>
+    <details>
+      <summary>النص بتاعي بيتحفظ فين؟</summary>
+      <p>في المتصفح على جهازك بس. مفيش سيرفر بيستقبل النص، ومفيش حساب، والصفحة بتترسم محليًا على جهازك.</p>
+    </details>
+    <details>
+      <summary>ينفع أسلّمه كواجب؟</summary>
+      <p>الأداة معمولة للمذاكرة والملخصات والتصميم والاستخدام الشخصي. لو مدرستك أو جامعتك بتطلب خط إيدك الحقيقي، استخدم إيدك.</p>
+    </details>
+    <details>
+      <summary>محتاج أنزّل أي حاجة؟</summary>
+      <p>لأ. بتشتغل من المتصفح على الموبايل والكمبيوتر، من غير تسطيب.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-brand">
+    <span class="brand-mark" aria-hidden="true">✍</span>
+    <div>
+      <strong>خطّي</strong>
+      <p>محوّل النص إلى خط اليد. مفتوح المصدر، وشغّال بالكامل على جهازك.</p>
+    </div>
+  </div>
+  <nav aria-label="روابط">
+    <a href="#tool">الأداة</a>
+    <a href="#features">المميزات</a>
+    <a href="#faq">أسئلة شائعة</a>
+    <a href="https://github.com/aiengmohamedtayal-netizen/khatty" target="_blank" rel="noopener">الكود على GitHub</a>
+  </nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
