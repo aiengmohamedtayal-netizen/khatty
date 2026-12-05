@@ -138,7 +138,8 @@ function pad10(n) {
  * @param {{pageSize?: 'a4'|'a5', title?: string}} meta
  */
 export async function buildPdf(canvases, meta = {}) {
-  const [pw, ph] = PAGE_POINTS[meta.pageSize] || PAGE_POINTS.a4;
+  const [pw, ph0] = PAGE_POINTS[meta.pageSize] || PAGE_POINTS.a4;
+  const ph = meta.ratio ? pw * meta.ratio : ph0;
   const enc = new TextEncoder();
   const chunks = [];
   const offsets = [];
@@ -242,3 +243,4 @@ export function safeName(name, fallback = 'khatty') {
     .slice(0, 60);
   return cleaned || fallback;
 }
+
