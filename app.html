@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خطّي — محرر خط اليد</title>
+<meta name="description" content="اكتب أو الصق نصك واختار الخط والحبر والورق، ونزّل صفحات بخط اليد بصيغة PNG أو JPG أو PDF أو ZIP.">
+<meta name="theme-color" content="#0f5e49">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5e49'/%3E%3Cpath d='M14 44c6-2 8-8 12-14s7-9 10-7 1 8-2 12-6 7-4 9 7 1 11-3 6-9 9-9' stroke='%23f4f1e6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="app" data-tab="text">
+
+<header class="bar">
+  <a class="brand" href="./" aria-label="خطّي">
+    <span class="mark" aria-hidden="true">خ</span>
+    <span class="bt"><strong>خطّي</strong><small data-t="brandSub">حوّل نصك إلى خط يد</small></span>
+  </a>
+  <button type="button" id="docsBtn" class="ghost"><span aria-hidden="true">☰</span> <span data-t="docs">مستنداتي</span></button>
+  <div class="titlebox">
+    <input id="docName" type="text" data-tl="docName" aria-label="اسم المستند" autocomplete="off">
+    <span id="saveState" class="state" role="status">محفوظ على جهازك</span>
+  </div>
+  <button type="button" id="langBtn" class="ghost sm" aria-label="Switch to English">EN</button>
+  <button type="button" id="helpBtn" class="ghost sm round" data-tl="help" aria-label="المساعدة">?</button>
+  <div class="split">
+    <button type="button" id="dlBtn" class="primary"><span aria-hidden="true">⬇</span> <span data-t="download">تنزيل الصفحات</span></button>
+    <button type="button" id="dlMore" class="primary caret" data-tl="dlOptions" aria-label="خيارات التنزيل">▾</button>
+  </div>
+</header>
+
+<main class="work">
+  <section class="pane editorpane" aria-label="نص المستند">
+    <div class="toolbar" role="toolbar" data-tl="editorLabel">
+      <select id="paraStyle" aria-label="نمط الفقرة"><option value="p">فقرة</option><option value="h">عنوان</option></select>
+      <button type="button" id="tbBold" data-tl="bold" aria-label="عريض"><b>B</b></button>
+      <button type="button" id="tbItalic" data-tl="italic" aria-label="مائل"><i>I</i></button>
+      <button type="button" id="tbUnder" data-tl="underline" aria-label="تسطير"><u>U</u></button>
+      <button type="button" id="tbStrike" data-tl="strike" aria-label="يتوسطه خط"><s>S</s></button>
+      <i class="vr"></i>
+      <button type="button" id="tbUl" data-tl="ul" aria-label="قائمة نقطية">•≡</button>
+      <button type="button" id="tbOl" data-tl="ol" aria-label="قائمة مرقمة">1≡</button>
+      <button type="button" id="tbLeft" data-tl="aLeft" aria-label="يسار">⇤</button>
+      <button type="button" id="tbCenter" data-tl="aCenter" aria-label="توسيط">↔</button>
+      <button type="button" id="tbRight" data-tl="aRight" aria-label="يمين">⇥</button>
+      <i class="vr"></i>
+      <button type="button" id="tbEq" data-tl="eq" aria-label="معادلة">∑</button>
+      <button type="button" id="tbTable" data-tl="table" aria-label="جدول">▦</button>
+      <button type="button" id="tbImg" data-tl="image" aria-label="صورة">🖼</button>
+      <button type="button" id="tbImport" data-tl="importTxt" aria-label="استيراد">⤓</button>
+      <button type="button" id="tbDraw" data-tl="draw" aria-label="رسم">✎</button>
+    </div>
+    <div id="editor" class="editor" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="نص المستند" data-tp="placeholder"></div>
+    <div class="foot"><span id="counts"></span><span class="lock">🔒 <span data-t="local">نصك لا يغادر جهازك</span></span></div>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+    <input type="file" id="txtFile" accept=".txt,.md,text/plain" hidden>
+  </section>
+
+  <section class="pane previewpane" id="previewPane" aria-label="معاينة خط اليد">
+    <div class="stagebar">
+      <button type="button" id="drawBtn" class="pill"><span aria-hidden="true">✎</span> <span data-t="draw">رسم</span></button>
+      <span id="previewStatus" class="pstatus" role="status"></span>
+      <button type="button" id="zoomBtn" class="pill round" data-tl="zoomPage" aria-label="تكبير الصفحة">⤢</button>
+    </div>
+    <div id="drawBar" class="drawbar" hidden>
+      <span data-t="drawHint">ارسم على الصفحة</span>
+      <input type="color" id="drawColor" value="#1f3f9b" aria-label="color">
+      <input type="range" id="drawWidth" min="1" max="14" value="3" aria-label="width">
+      <button type="button" id="drawUndo" class="mini" data-t="drawUndo">تراجع</button>
+      <button type="button" id="drawClear" class="mini" data-t="drawClear">مسح</button>
+      <button type="button" id="drawDone" class="mini ok" data-t="drawDone">تم</button>
+    </div>
+    <div class="stage">
+      <div class="sheet">
+        <canvas id="pageCanvas" role="img" aria-label="صفحة مكتوبة بخط اليد"></canvas>
+        <canvas id="guideCanvas" class="over" aria-hidden="true"></canvas>
+        <canvas id="drawCanvas" class="over draw" aria-label="رسم"></canvas>
+      </div>
+    </div>
+    <div class="pager">
+      <button type="button" class="pill" id="thisPageBtn"><span aria-hidden="true">⬇</span> <span data-t="thisPage">هذه الصفحة</span></button>
+      <div id="thumbs" class="thumbs"></div>
+      <div class="nav">
+        <button type="button" id="prevPage" class="round" data-tl="prev" aria-label="السابقة">‹</button>
+        <span><span data-t="page">صفحة</span> <b id="pageNo">1</b> <span data-t="of">من</span> <b id="pageTotal">1</b></span>
+        <button type="button" id="nextPage" class="round" data-tl="next" aria-label="التالية">›</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="pane stylepane" aria-label="إعدادات الصفحة">
+    <div id="presets" class="presets"></div>
+    <div class="stylebody">
+      <nav id="rail" class="rail" role="tablist" aria-label="أدوات الصفحة"></nav>
+      <div id="panelHost" class="panelhost"></div>
+    </div>
+  </aside>
+</main>
+
+<nav id="mobileTabs" class="mtabs" aria-label="sections">
+  <button type="button" data-tab="text" class="on" data-t="tabText">النص</button>
+  <button type="button" data-tab="preview" data-t="tabPreview">المعاينة</button>
+  <button type="button" data-tab="style" data-t="tabStyle">الشكل</button>
+</nav>
+
+<footer class="legal"><span data-t="legal">للاستخدام الشخصي والتعليمي.</span>
+  <nav><a href="./">الرئيسية / Home</a><a href="./#privacy" data-t="privacy">الخصوصية</a><a href="./#credits" data-t="credits">رخص الخطوط</a></nav>
+</footer>
+
+<dialog id="dlDlg" class="modal" aria-labelledby="dlT">
+  <button type="button" class="x" data-close aria-label="close">✕</button>
+  <small class="kick" data-t="download">تنزيل</small>
+  <h2 id="dlT" data-t="dlTitle">اختار طريقة حفظ صفحاتك</h2>
+  <p data-t="dlSub">صور أو PDF</p>
+  <div class="qrow"><span data-t="dlQuality">الجودة</span>
+    <div class="seg" id="qSeg"><button type="button" data-q="std" data-t="qStd">عادية</button><button type="button" data-q="hd" class="on" data-t="qHd">HD</button><button type="button" data-q="4k" data-t="q4k">4K</button></div></div>
+  <div class="opts">
+    <button type="button" data-dl="png"><b data-t="png">PNG</b><small data-t="pngD"></small></button>
+    <button type="button" data-dl="jpg"><b data-t="jpg">JPG</b><small data-t="jpgD"></small></button>
+    <button type="button" data-dl="zip"><b data-t="zip">ZIP</b><small data-t="zipD"></small></button>
+    <button type="button" data-dl="pdf"><b data-t="pdf">PDF</b><small data-t="pdfD"></small></button>
+    <button type="button" data-dl="layers" class="wide"><b data-t="layers">Layers</b><small data-t="layersD"></small></button>
+  </div>
+  <p class="note" data-t="dlNote"></p>
+  <p id="dlStatus" class="status" role="status"></p>
+</dialog>
+
+<dialog id="docsDlg" class="modal" aria-labelledby="dcT">
+  <button type="button" class="x" data-close aria-label="close">✕</button>
+  <h2 id="dcT" data-t="docsTitle">مستنداتي</h2>
+  <button type="button" id="newDocBtn" class="primary" data-t="newDoc">مستند جديد</button>
+  <ul id="docList" class="doclist"></ul>
+</dialog>
+
+<dialog id="eqDlg" class="modal small" aria-labelledby="eqT">
+  <button type="button" class="x" data-close aria-label="close">✕</button>
+  <h2 id="eqT" data-t="eqTitle">معادلة</h2>
+  <p data-t="eqHint"></p>
+  <input id="eqInput" type="text" dir="ltr" autocomplete="off" placeholder="x^2 + \frac{a}{b} = \sqrt{y}">
+  <div class="eqprev"><small data-t="eqPreview">المعاينة</small><output id="eqOut" dir="ltr"></output></div>
+  <div class="acts"><button type="button" class="ghost" data-close data-t="cancel">إلغاء</button><button type="button" id="eqInsert" class="primary" data-t="insert">إدراج</button></div>
+</dialog>
+
+<dialog id="tblDlg" class="modal small" aria-labelledby="tbT">
+  <button type="button" class="x" data-close aria-label="close">✕</button>
+  <h2 id="tbT" data-t="tblTitle">جدول</h2>
+  <div class="grid2"><label><span data-t="rows">الصفوف</span><input id="tblRows" type="number" min="1" max="12" value="3"></label>
+  <label><span data-t="cols">الأعمدة</span><input id="tblCols" type="number" min="1" max="6" value="3"></label></div>
+  <div class="acts"><button type="button" class="ghost" data-close data-t="cancel">إلغاء</button><button type="button" id="tblInsert" class="primary" data-t="insert">إدراج</button></div>
+</dialog>
+
+<dialog id="helpDlg" class="modal small" aria-labelledby="hlT">
+  <button type="button" class="x" data-close aria-label="close">✕</button>
+  <h2 id="hlT" data-t="helpTitle">اختصارات</h2>
+  <ul id="skList" class="sk"></ul>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
