@@ -24,11 +24,13 @@ https://aiengmohamedtayal-netizen.github.io/khatty/
 
 ```
 index.html                 landing page + converter UI
-assets/css/styles.css      all styling (RTL-first, responsive)
-assets/js/renderer.js      layout, paper drawing, handwriting renderer
-assets/js/exporters.js     PNG/JPG blobs, minimal PDF writer, store-only ZIP
-assets/js/app.js           UI wiring, presets, state, persistence
+styles.css                 all styling (RTL-first, responsive)
+renderer.js                layout, paper drawing, handwriting renderer
+exporters.js               PNG/JPG blobs, minimal PDF writer, store-only ZIP
+app.js                     UI wiring, presets, state, persistence
 ```
+
+No build step and no dependencies: plain ES modules served as static files.
 
 No build step and no dependencies: plain ES modules served as static files.
 
