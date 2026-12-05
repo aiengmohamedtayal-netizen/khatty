@@ -32,7 +32,6 @@ app.js                     UI wiring, presets, state, persistence
 
 No build step and no dependencies: plain ES modules served as static files.
 
-No build step and no dependencies: plain ES modules served as static files.
 
 ## How it renders
 
