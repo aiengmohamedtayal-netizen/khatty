@@ -2,8 +2,8 @@
 import {
   FONTS, INKS, FLAT_PAPERS, SCENES, ZOOMS, PRESETS, DEFAULTS, GOOGLE_FONTS_URL,
   fontById, fontStack, layoutDocument, drawPage, renderPageCanvas, pageSize, computeMetrics, inkColor, formatEquation, hasArabic, hashString
-} from './renderer.js';
-import { canvasToBlob, downloadBlob, buildPdf, buildZip, timestamp, safeName } from './exporters.js';
+} from './renderer.js?v=3';
+import { canvasToBlob, downloadBlob, buildPdf, buildZip, timestamp, safeName } from './exporters.js?v=3';
 
 /* ---------- i18n ---------- */
 const T = {
